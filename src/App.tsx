@@ -1,34 +1,22 @@
-import { useCallback, useEffect, useState } from 'react'
-import dayjs from 'dayjs'
+import { useEffect, useState } from 'react'
 import NepaliDate from 'nepali-datetime'
 
 import './App.css'
 
 function App() {
-  const [npDate, setNpDate] = useState('')
-  const [enDate, setEnDate] = useState('')
-
-  const [npHour, setNPHour] = useState('')
-  const [npMinute, setNPMinute] = useState('')
-  const [npSecond, setNPSecond] = useState('')
-  const [npAmPm, setNPAmPm] = useState('')
-
-  const updateTime = useCallback(() => {
-    const currentNepaliDateTime = new NepaliDate()
-    setNpDate(currentNepaliDateTime.formatNepali('MMMM DD, YYYY'))
-    setEnDate(dayjs().format('MMMM DD, YYYY'))
-
-    setNPHour(currentNepaliDateTime.format('hh'))
-    setNPMinute(currentNepaliDateTime.format('mm'))
-    setNPSecond(currentNepaliDateTime.format('ss'))
-    setNPAmPm(currentNepaliDateTime.format('A'))
-  }, [])
+  const [now, setNow] = useState(() => new NepaliDate())
 
   useEffect(() => {
-    updateTime()
-    const updateTimeInterval = setInterval(updateTime, 1000)
-    return () => clearInterval(updateTimeInterval)
-  }, [updateTime])
+    const timer = setInterval(() => setNow(new NepaliDate()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const enDate = now.formatEnglishDate('MMMM DD, YYYY')
+  const npDate = now.formatNepali('MMMM DD, YYYY')
+  const npHour = String(now.getHours() % 12 || 12).padStart(2, '0')
+  const npMinute = now.format('mm')
+  const npSecond = now.format('ss')
+  const npAmPm = now.format('A')
 
   return (
     <>
